@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /student/
+Disallow: /trainer/
+Disallow: /admin/
+Disallow: /learn/
+
+Sitemap: https://learnforge.edu/sitemap.xml
+
