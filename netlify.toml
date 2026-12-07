@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  VITE_API_URL = "https://learning-management-backend-ruia.onrender.com/api"
+  VITE_SOCKET_URL = "https://learning-management-backend-ruia.onrender.com"
+  VITE_PLATFORM_NAME = "LearnForge"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

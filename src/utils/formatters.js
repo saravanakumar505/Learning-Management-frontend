@@ -1,3 +1,5 @@
+import { API_BASE_URL } from '../services/api';
+
 export const formatPrice = (price) => {
   if (!price || Number(price) === 0) return 'Free';
   return new Intl.NumberFormat('en-IN', {
@@ -38,8 +40,7 @@ export const formatDateTime = (date) => {
 export const getAssetUrl = (url) => {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const apiBase = import.meta.env.VITE_API_URL || '/api';
-  const origin = apiBase.replace(/\/api\/?$/, '');
+  const origin = API_BASE_URL.replace(/\/api\/?$/, '');
   return `${origin}${url.startsWith('/') ? url : `/${url}`}`;
 };
 
