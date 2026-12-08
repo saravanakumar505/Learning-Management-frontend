@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BookOpen,
-  Users,
-  Star,
-  TrendingUp,
-  PlusCircle,
-  IndianRupee,
-} from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -18,7 +11,11 @@ import {
   CartesianGrid,
 } from 'recharts';
 import api from '../../services/api';
-import StatCard from '../../components/dashboard/StatCard';
+import {
+  ZentraOverviewHeader,
+  ZentraColumnsCard,
+  ZentraVolumeCard,
+} from '../../components/dashboard/ZentraAnalytics';
 import { PageLoader } from '../../components/common/Skeleton';
 import { formatDate, formatPrice } from '../../utils/formatters';
 
@@ -37,101 +34,144 @@ export default function TrainerOverviewPage() {
   if (loading) return <PageLoader />;
 
   const stats = data?.stats || {};
+  const totalCoursesSafe = Math.max(stats.totalCourses || 0, 1);
+  const publishedPct = Math.round(((stats.publishedCourses || 0) / totalCoursesSafe) * 100);
+  const ratingPct = Math.round((Number(stats.averageRating || 0) / 5) * 100);
+
+  const metricColumns = [
+    {
+      label: 'Total Courses',
+      value: stats.totalCourses || 0,
+      rawValue: stats.totalCourses || 0,
+      tooltipText: `${stats.publishedCourses || 0} published · ${stats.draftCourses || 0} draft`,
+    },
+    {
+      label: 'Published',
+      value: stats.publishedCourses || 0,
+      rawValue: stats.publishedCourses || 0,
+      tooltipText: `${publishedPct}% of courses live in catalog`,
+    },
+    {
+      label: 'Students',
+      value: stats.totalStudents || 0,
+      rawValue: stats.totalStudents || 0,
+      tooltipText: `${stats.totalStudents || 0} unique learners taught`,
+    },
+    {
+      label: 'Enrollments',
+      value: stats.totalEnrollments || 0,
+      rawValue: stats.totalEnrollments || 0,
+      tooltipText: `${stats.totalEnrollments || 0} total course enrollments`,
+    },
+    {
+      label: 'Avg Rating',
+      value: Number(stats.averageRating || 0).toFixed(1),
+      rawValue: Math.round(Number(stats.averageRating || 0) * 10),
+      tooltipText: `${Number(stats.averageRating || 0).toFixed(1)} / 5.0 average student rating`,
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-lg sm:p-7">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand-500/20 blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">
-              Instructor Studio
-            </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Trainer Overview
-            </h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Monitor your course enrollments, student progress, ratings, and earnings.
-            </p>
-          </div>
+      <ZentraOverviewHeader
+        title="Overview"
+        subtitle="Monitor your course enrollments, student progress, ratings, and earnings."
+        actions={
           <Link
             to="/trainer/courses/new"
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-brand-50 sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#181B20] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
           >
-            <PlusCircle className="h-4 w-4 text-brand-600" /> Create New Course
+            <PlusCircle className="h-3.5 w-3.5" /> Create Course
           </Link>
+        }
+      />
+
+      {/* Zentra Asymmetric Hero Analytics Grid (8 / 4 Columns) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <ZentraColumnsCard
+            title="Instructor Metrics"
+            columns={metricColumns}
+            actionTo="/trainer/courses"
+            actionTitle="Manage courses"
+            quickLinks={[
+              { to: '/trainer/courses', label: 'My Courses' },
+              { to: '/trainer/students', label: 'Students' },
+              { to: '/trainer/assignments', label: 'Assignments' },
+              { to: '/trainer/earnings', label: 'Earnings' },
+            ]}
+          />
+        </div>
+
+        <div className="lg:col-span-4">
+          <ZentraVolumeCard
+            title="Total Earnings"
+            heroValue={formatPrice(stats.totalRevenue || 0)}
+            heroSubtitle="Verified paid course enrollments"
+            bars={[
+              {
+                label: 'Completion Rate',
+                valueText: `${stats.completionRate || 0}%`,
+                percent: stats.completionRate || 0,
+                tone: 'green',
+              },
+              {
+                label: 'Published Courses',
+                valueText: `${stats.publishedCourses || 0} / ${stats.totalCourses || 0}`,
+                percent: publishedPct,
+                tone: 'blue',
+              },
+              {
+                label: 'Average Rating',
+                valueText: `${Number(stats.averageRating || 0).toFixed(1)} / 5.0`,
+                percent: ratingPct,
+                tone: 'amber',
+              },
+            ]}
+          />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard
-          label="Total Courses"
-          value={stats.totalCourses || 0}
-          subtext={`${stats.publishedCourses || 0} published · ${stats.draftCourses || 0} draft`}
-          icon={BookOpen}
-          tone="brand"
-        />
-        <StatCard
-          label="Total Students"
-          value={stats.totalStudents || 0}
-          subtext={`${stats.totalEnrollments || 0} total enrollments`}
-          icon={Users}
-          tone="sky"
-        />
-        <StatCard
-          label="Average Rating"
-          value={Number(stats.averageRating || 0).toFixed(1)}
-          subtext="Across all reviews"
-          icon={Star}
-          tone="amber"
-        />
-        <StatCard
-          label="Completion Rate"
-          value={`${stats.completionRate || 0}%`}
-          subtext="Students finishing courses"
-          icon={TrendingUp}
-          tone="emerald"
-        />
-        <StatCard
-          label="Total Earnings"
-          value={formatPrice(stats.totalRevenue || 0)}
-          subtext="Verified paid enrollments"
-          icon={IndianRupee}
-          tone="emerald"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="card p-5 lg:col-span-7">
-          <h3 className="mb-4 text-base font-bold text-slate-900">
-            Course Performance (Enrollments & Avg Progress)
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="zentra-card p-5 sm:p-6 lg:col-span-7">
+          <h3 className="mb-5 text-base font-semibold text-slate-900">
+            Course Performance (Enrollments &amp; Avg Progress)
           </h3>
           {data?.coursePerformance?.length > 0 ? (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.coursePerformance} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <Tooltip />
-                  <Bar dataKey="enrollments" fill="#4f46e5" radius={[6, 6, 0, 0]} name="Enrollments" />
-                  <Bar dataKey="avgProgress" fill="#10b981" radius={[6, 6, 0, 0]} name="Avg Progress %" />
+                <BarChart
+                  data={data.coursePerformance}
+                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '14px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                    }}
+                  />
+                  <Bar dataKey="enrollments" fill="#2563eb" radius={[8, 8, 0, 0]} name="Enrollments" />
+                  <Bar dataKey="avgProgress" fill="#22c55e" radius={[8, 8, 0, 0]} name="Avg Progress %" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="py-12 text-center text-sm text-slate-500">
+            <p className="py-12 text-center text-sm text-slate-400">
               Create and publish courses to track performance charts.
             </p>
           )}
         </div>
 
-        <div className="card p-5 lg:col-span-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900">Recent Enrollments</h3>
+        <div className="zentra-card p-5 sm:p-6 lg:col-span-5">
+          <div className="mb-5 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-slate-900">Recent Enrollments</h3>
             <Link
               to="/trainer/students"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
             >
               View all
             </Link>
@@ -139,7 +179,10 @@ export default function TrainerOverviewPage() {
           {data?.recentEnrollments?.length > 0 ? (
             <ul className="divide-y divide-slate-100">
               {data.recentEnrollments.map((enr) => (
-                <li key={enr._id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <li
+                  key={enr._id}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-slate-900">
                       {enr.student?.name}
@@ -147,18 +190,17 @@ export default function TrainerOverviewPage() {
                     <p className="truncate text-xs text-slate-500">{enr.course?.title}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-xs font-bold text-brand-600">{enr.progress || 0}%</p>
+                    <p className="text-xs font-bold text-blue-600">{enr.progress || 0}%</p>
                     <p className="text-[11px] text-slate-400">{formatDate(enr.enrolledAt)}</p>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="py-10 text-center text-sm text-slate-500">No enrollments yet.</p>
+            <p className="py-10 text-center text-sm text-slate-400">No enrollments yet.</p>
           )}
         </div>
       </div>
     </div>
   );
 }
-

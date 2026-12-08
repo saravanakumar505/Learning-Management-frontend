@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   ArrowRight,
+  ArrowDown,
   BookOpen,
   Users,
   Award,
@@ -17,7 +18,6 @@ import {
   Briefcase,
   ChevronDown,
   Star,
-  Sparkles,
   FileCheck2,
   GraduationCap,
 } from 'lucide-react';
@@ -104,116 +104,103 @@ export default function HomePage() {
         description="Advance your career with expert-led online courses, interactive quizzes, assignments, and verifiable certificates on LearnForge LMS."
       />
 
-      {/* 1. Modern Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-mesh-hero">
-        <div className="pointer-events-none absolute inset-0 bg-grid-subtle opacity-80" />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-brand-700 shadow-xs backdrop-blur-sm">
-                <Sparkles className="h-3.5 w-3.5 text-brand-500" />
-                Trusted by learners, trainers &amp; modern institutions
-              </div>
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.1]">
-                Master job-ready skills with{' '}
-                <span className="bg-gradient-to-r from-brand-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
-                  structured online learning
-                </span>
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Learn from vetted industry practitioners through HD video lessons, hands-on
-                assignments, graded quizzes, real-time progress tracking, and verified
-                completion certificates.
-              </p>
+      {/* 1. Editorial Full-Bleed Photo Hero Section (Image 1 Style) */}
+      <section className="relative min-h-[560px] lg:min-h-[640px] w-full overflow-hidden bg-stone-900 flex items-center">
+        {/* Background Lifestyle Photography */}
+        <img
+          src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1920&q=85"
+          alt="Learner studying online with a laptop in a sunlit workspace"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        {/* Warm Editorial Scrim for Crisp Text Legibility */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-stone-950/75 via-stone-900/45 to-stone-900/15" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/50 via-transparent to-stone-950/20" />
 
-              {/* 2. Search Courses Bar */}
-              <form
-                onSubmit={handleSearch}
-                className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center max-w-xl"
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between px-4 py-16 sm:px-6 lg:px-8 lg:py-24 min-h-[560px] lg:min-h-[640px]">
+          <div className="my-auto max-w-xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
+              Learn New Skills.
+              <br />
+              Advance Your Career.{' '}
+              <span className="text-[#5EE39E]">
+                Anytime
+                <br />
+                Anywhere.
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
+              Learn from vetted industry practitioners through HD video lessons, hands-on
+              assignments, graded quizzes, and verified completion certificates.
+            </p>
+
+            {/* Frosted Glass Pill Search Bar */}
+            <form
+              onSubmit={handleSearch}
+              className="mt-7 flex max-w-md items-center rounded-full border border-white/30 bg-white/20 px-5 py-2.5 shadow-lg backdrop-blur-md transition focus-within:border-white/60 focus-within:bg-white/25"
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search course"
+                className="w-full bg-transparent text-sm font-medium text-white placeholder:text-white/80 focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Search courses"
+                className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/90 transition hover:bg-white/20 hover:text-white"
               >
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4.5 w-4.5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search MERN, UI/UX, Python, Cloud..."
-                    className="input-field py-3 pl-10 pr-4 shadow-sm"
-                  />
-                </div>
-                <button type="submit" className="btn-primary py-3 px-6 shrink-0">
-                  Search Courses
-                </button>
-              </form>
+                <Search className="h-4 w-4" />
+              </button>
+            </form>
 
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <Link to="/courses" className="btn-secondary">
-                  Browse All Courses <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/register"
-                  className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-                >
-                  Apply as a Trainer &rarr;
-                </Link>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Free & paid courses
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Verified PDF certificates
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Real-time progress sync
-                </span>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-white/85">
+              <Link
+                to="/courses"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-white backdrop-blur-sm ring-1 ring-white/25 transition hover:bg-white/25"
+              >
+                Browse All Courses <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-1 text-white/90 underline-offset-4 transition hover:text-[#5EE39E] hover:underline"
+              >
+                Apply as a Trainer &rarr;
+              </Link>
             </div>
+          </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-lg">
-                  <img
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
-                    alt="Learners collaborating on modern online courses"
-                    className="aspect-[4/3] w-full object-cover"
-                  />
-                </div>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:left-4 sm:right-4">
-                  <div className="rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-md backdrop-blur-xs">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                        <Award className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">Verified Certs</p>
-                        <p className="text-xs text-slate-500">Instant PDF & ID check</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-md backdrop-blur-xs">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                        <PlayCircle className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">
-                          {stats.totalCourses}+ Courses
-                        </p>
-                        <p className="text-xs text-slate-500">Expert-curated tracks</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          {/* Bottom Row: Minimal Scroll-Down Circle + Live Stats Pill */}
+          <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
+            <a
+              href="#categories"
+              aria-label="Scroll to categories"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-sm transition hover:border-white hover:bg-white/20"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </a>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-full border border-white/20 bg-stone-950/35 px-5 py-2.5 text-xs font-medium text-white/90 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5">
+                <PlayCircle className="h-3.5 w-3.5 text-[#5EE39E]" />
+                <strong className="font-semibold text-white">{stats.totalCourses}+</strong> Courses
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Award className="h-3.5 w-3.5 text-[#5EE39E]" />
+                Verified Certs
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE39E]" />
+                Free &amp; Paid Tracks
+              </span>
             </div>
           </div>
         </div>
       </section>
 
       {/* 3. Featured Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="categories" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
@@ -260,24 +247,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Popular Courses */}
-      <section className="border-y border-slate-200 bg-white py-16">
+      {/* 4. Popular Courses (Image 2 Warm Neutral Section & Card Grid) */}
+      <section className="border-y border-stone-200/80 bg-[#F4EFEA] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                Top Rated Curriculum
-              </p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                Popular Courses
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                This Week&apos;s Most Popular Courses
               </h2>
             </div>
-            <Link to="/courses" className="btn-secondary">
-              Explore Full Catalog <ArrowRight className="h-4 w-4" />
+            <Link
+              to="/courses"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 transition hover:text-brand-600"
+            >
+              Go to course page <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {loading
               ? Array.from({ length: 6 }).map((_, i) => <CourseCardSkeleton key={i} />)
               : courses.map((course) => <CourseCard key={course._id} course={course} />)}

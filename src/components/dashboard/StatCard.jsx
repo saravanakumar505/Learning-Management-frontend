@@ -6,58 +6,33 @@ export default function StatCard({
   tone = 'brand',
 }) {
   const tones = {
-    brand: {
-      icon: 'bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-md shadow-brand-500/25',
-      bar: 'from-brand-500 to-indigo-500',
-      glow: 'bg-brand-500/10',
-    },
-    emerald: {
-      icon: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25',
-      bar: 'from-emerald-500 to-teal-500',
-      glow: 'bg-emerald-500/10',
-    },
-    amber: {
-      icon: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25',
-      bar: 'from-amber-400 to-orange-500',
-      glow: 'bg-amber-500/10',
-    },
-    sky: {
-      icon: 'bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25',
-      bar: 'from-sky-400 to-blue-500',
-      glow: 'bg-sky-500/10',
-    },
-    rose: {
-      icon: 'bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25',
-      bar: 'from-rose-500 to-pink-500',
-      glow: 'bg-rose-500/10',
-    },
+    brand: 'bg-blue-50 text-blue-600',
+    emerald: 'bg-emerald-50 text-emerald-600',
+    amber: 'bg-amber-50 text-amber-600',
+    sky: 'bg-sky-50 text-sky-600',
+    rose: 'bg-rose-50 text-rose-600',
   };
 
-  const t = tones[tone] || tones.brand;
-
   return (
-    <div className="card group relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-elevated">
-      <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar} opacity-85`} />
-      <div
-        className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full ${t.glow} blur-2xl transition group-hover:scale-125`}
-      />
-      <div className="relative flex items-start justify-between gap-3">
+    <div className="zentra-card group p-5 hover:border-slate-300/80">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
-            {label}
-          </p>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums truncate">
+          <p className="text-xs font-medium text-slate-500 truncate">{label}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums truncate">
             {value}
           </p>
           {subtext && (
-            <p className="mt-1 text-xs font-medium text-slate-500 truncate">{subtext}</p>
+            <p className="mt-1.5 text-xs font-medium text-slate-400 truncate">
+              {subtext}
+            </p>
           )}
         </div>
         {Icon && (
           <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition group-hover:scale-105 ${t.icon}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition group-hover:scale-105 ${tones[tone] || tones.brand
+              }`}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4.5 w-4.5" />
           </div>
         )}
       </div>

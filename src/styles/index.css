@@ -114,4 +114,71 @@
       linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
   }
+
+  /* Zentra Dashboard Surfaces & Hatched Analytics Bars (Image 3) */
+  .zentra-card {
+    @apply rounded-[24px] border border-slate-200/70 bg-white transition-all duration-200;
+    box-shadow: 0 2px 14px -4px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .zentra-bar-hatched {
+    background-color: #3b82f6;
+    background-image:
+      linear-gradient(180deg, rgba(37, 99, 235, 0.92) 0%, rgba(147, 197, 253, 0.35) 100%),
+      repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.32) 0px,
+        rgba(255, 255, 255, 0.32) 2.5px,
+        transparent 2.5px,
+        transparent 6px
+      );
+  }
+
+  .zentra-bar-active {
+    background: linear-gradient(180deg, #1d4ed8 0%, #3b82f6 65%, #93c5fd 100%);
+  }
+
+  .zentra-pill-green {
+    background-color: #22c55e;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 2px,
+      transparent 2px,
+      transparent 5.5px
+    );
+  }
+
+  .zentra-pill-blue {
+    background-color: #3b82f6;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 2px,
+      transparent 2px,
+      transparent 5.5px
+    );
+  }
+
+  .zentra-pill-amber {
+    background-color: #f59e0b;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 2px,
+      transparent 2px,
+      transparent 5.5px
+    );
+  }
+
+  .zentra-pill-indigo {
+    background-color: #6366f1;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 2px,
+      transparent 2px,
+      transparent 5.5px
+    );
+  }
 }

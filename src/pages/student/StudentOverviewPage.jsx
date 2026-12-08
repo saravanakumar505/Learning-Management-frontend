@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BookOpen,
-  Clock,
-  CheckCircle2,
-  Award,
   ArrowRight,
   Calendar,
   PlayCircle,
@@ -21,7 +17,11 @@ import {
 } from 'recharts';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import StatCard from '../../components/dashboard/StatCard';
+import {
+  ZentraOverviewHeader,
+  ZentraColumnsCard,
+  ZentraVolumeCard,
+} from '../../components/dashboard/ZentraAnalytics';
 import CourseCard from '../../components/courses/CourseCard';
 import Badge from '../../components/common/Badge';
 import { PageLoader } from '../../components/common/Skeleton';
@@ -50,71 +50,113 @@ export default function StudentOverviewPage() {
     certificatesCount: 0,
   };
 
+  const totalEnrolledSafe = Math.max(stats.totalEnrolled || 0, 1);
+  const completedPct = Math.round(((stats.completed || 0) / totalEnrolledSafe) * 100);
+  const inProgressPct = Math.round(((stats.inProgress || 0) / totalEnrolledSafe) * 100);
+  const certPct = Math.round(((stats.certificatesCount || 0) / totalEnrolledSafe) * 100);
+
+  const metricColumns = [
+    {
+      label: 'Enrolled Courses',
+      value: stats.totalEnrolled,
+      rawValue: stats.totalEnrolled,
+      tooltipText: `${stats.totalEnrolled} enrolled · ${stats.inProgress} active`,
+    },
+    {
+      label: 'In Progress',
+      value: stats.inProgress,
+      rawValue: stats.inProgress,
+      tooltipText: `${stats.inProgress} course(s) currently active`,
+    },
+    {
+      label: 'Completed',
+      value: stats.completed,
+      rawValue: stats.completed,
+      tooltipText: `${stats.completed} finished · ${completedPct}% completion`,
+    },
+    {
+      label: 'Learning Hours',
+      value: `${stats.totalLearningHours}h`,
+      rawValue: stats.totalLearningHours,
+      tooltipText: `${stats.totalLearningHours}h logged from completed lessons`,
+    },
+    {
+      label: 'Certificates',
+      value: stats.certificatesCount,
+      rawValue: stats.certificatesCount,
+      tooltipText: `${stats.certificatesCount} verifiable PDF credential(s)`,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-lg sm:p-7">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand-500/20 blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">
-              Learner Dashboard
-            </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Welcome back, {user?.name?.split(' ')[0]}
-            </h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Track your learning momentum, upcoming deadlines, and verified credentials.
-            </p>
-          </div>
+      <ZentraOverviewHeader
+        title="Overview"
+        subtitle={`Welcome back, ${user?.name?.split(' ')[0] || 'Learner'} — track your learning momentum, deadlines, and credentials.`}
+        actions={
           <Link
             to="/courses"
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-brand-50 sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-full bg-[#181B20] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
           >
-            Browse New Courses <ArrowRight className="h-4 w-4 text-brand-600" />
+            Browse Courses <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+        }
+      />
+
+      {/* Zentra Asymmetric Hero Analytics Grid (8 / 4 Columns) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <ZentraColumnsCard
+            title="Learning Summary"
+            columns={metricColumns}
+            actionTo="/student/progress"
+            actionTitle="View learning progress"
+            quickLinks={[
+              { to: '/student/courses', label: 'My Courses' },
+              { to: '/student/assignments', label: 'Assignments' },
+              { to: '/student/quizzes', label: 'Quizzes' },
+              { to: '/student/certificates', label: 'Certificates' },
+            ]}
+          />
+        </div>
+
+        <div className="lg:col-span-4">
+          <ZentraVolumeCard
+            title="Learning Hours"
+            heroValue={`${stats.totalLearningHours}h`}
+            heroSubtitle="Total time across completed lessons"
+            bars={[
+              {
+                label: 'Completed Courses',
+                valueText: `${stats.completed} / ${stats.totalEnrolled}`,
+                percent: completedPct,
+                tone: 'green',
+              },
+              {
+                label: 'In Progress',
+                valueText: `${stats.inProgress} active`,
+                percent: inProgressPct,
+                tone: 'blue',
+              },
+              {
+                label: 'Certificates Earned',
+                valueText: `${stats.certificatesCount} issued`,
+                percent: certPct,
+                tone: 'amber',
+              },
+            ]}
+          />
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Enrolled Courses"
-          value={stats.totalEnrolled}
-          subtext={`${stats.inProgress} in progress`}
-          icon={BookOpen}
-          tone="brand"
-        />
-        <StatCard
-          label="Completed Courses"
-          value={stats.completed}
-          subtext={`${stats.certificatesCount} certificate(s) issued`}
-          icon={CheckCircle2}
-          tone="emerald"
-        />
-        <StatCard
-          label="Total Learning Hours"
-          value={`${stats.totalLearningHours}h`}
-          subtext="From completed lessons"
-          icon={Clock}
-          tone="sky"
-        />
-        <StatCard
-          label="Certificates Earned"
-          value={stats.certificatesCount}
-          subtext="Verifiable PDF credentials"
-          icon={Award}
-          tone="amber"
-        />
-      </div>
-
       {/* Charts + Upcoming Assignments */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="card p-5 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900">Course Progress (%)</h3>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="zentra-card p-5 sm:p-6 lg:col-span-7">
+          <div className="mb-5 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-slate-900">Course Progress (%)</h3>
             <Link
               to="/student/courses"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
             >
               View all courses
             </Link>
@@ -122,28 +164,37 @@ export default function StudentOverviewPage() {
           {data?.progressChart?.length > 0 ? (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.progressChart} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <Tooltip />
-                  <Bar dataKey="progress" fill="#4f46e5" radius={[6, 6, 0, 0]} name="Progress %" />
+                <BarChart
+                  data={data.progressChart}
+                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '14px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                    }}
+                  />
+                  <Bar dataKey="progress" fill="#2563eb" radius={[8, 8, 0, 0]} name="Progress %" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="flex h-52 items-center justify-center text-sm text-slate-500">
+            <div className="flex h-52 items-center justify-center text-sm text-slate-400">
               Enroll in a course to see your progress analytics here.
             </div>
           )}
         </div>
 
-        <div className="card p-5 lg:col-span-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900">Upcoming Assignments</h3>
+        <div className="zentra-card p-5 sm:p-6 lg:col-span-5">
+          <div className="mb-5 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-slate-900">Upcoming Assignments</h3>
             <Link
               to="/student/assignments"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
             >
               View all
             </Link>
@@ -153,16 +204,16 @@ export default function StudentOverviewPage() {
               {data.upcomingAssignments.map((a) => (
                 <li
                   key={a._id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5"
+                  className="rounded-2xl border border-slate-100 bg-[#F8F9FB] p-3.5 transition hover:border-slate-200"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900">{a.title}</p>
+                    <p className="text-sm font-semibold text-slate-900">{a.title}</p>
                     <Badge variant={a.submitted ? 'emerald' : 'amber'}>
                       {a.submitted ? 'Submitted' : 'Due'}
                     </Badge>
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500">{a.course?.title}</p>
-                  <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-slate-600">
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                     <Calendar className="h-3.5 w-3.5 text-slate-400" />
                     Deadline: {formatDate(a.deadline)}
                   </p>
@@ -170,7 +221,7 @@ export default function StudentOverviewPage() {
               ))}
             </ul>
           ) : (
-            <p className="py-10 text-center text-sm text-slate-500">
+            <p className="py-10 text-center text-sm text-slate-400">
               No upcoming assignments right now.
             </p>
           )}
@@ -179,16 +230,16 @@ export default function StudentOverviewPage() {
 
       {/* Recent Activity */}
       {data?.recentActivity?.length > 0 && (
-        <div className="card p-5">
-          <h3 className="text-base font-bold text-slate-900">Recent Learning Activity</h3>
+        <div className="zentra-card p-5 sm:p-6">
+          <h3 className="text-base font-semibold text-slate-900">Recent Learning Activity</h3>
           <ul className="mt-4 divide-y divide-slate-100">
             {data.recentActivity.map((act, idx) => (
               <li key={idx} className="flex items-center justify-between gap-4 py-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       act.type === 'lesson'
-                        ? 'bg-brand-50 text-brand-600'
+                        ? 'bg-blue-50 text-blue-600'
                         : 'bg-emerald-50 text-emerald-600'
                     }`}
                   >
@@ -205,7 +256,7 @@ export default function StudentOverviewPage() {
                     <p className="truncate text-xs text-slate-500">{act.subtitle}</p>
                   </div>
                 </div>
-                <span className="shrink-0 text-xs text-slate-400">
+                <span className="shrink-0 text-xs font-medium text-slate-400">
                   {formatDate(act.date)}
                 </span>
               </li>
@@ -218,10 +269,10 @@ export default function StudentOverviewPage() {
       {data?.recommendedCourses?.length > 0 && (
         <div>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-bold text-slate-900">Recommended for You</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Recommended for You</h3>
             <Link
               to="/courses"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+              className="text-xs font-semibold text-slate-700 hover:text-slate-900"
             >
               Explore catalog &rarr;
             </Link>
@@ -236,4 +287,3 @@ export default function StudentOverviewPage() {
     </div>
   );
 }
-

@@ -93,7 +93,8 @@ export default function CoursesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-[75vh] bg-[#F4EFEA]">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <SeoHead
         title="Courses"
         description="Browse expert-led online courses across web development, data science, UI/UX design, cloud, and cybersecurity."
@@ -265,6 +266,7 @@ export default function CoursesPage() {
           />
         </>
       )}
+      </div>
     </div>
   );
 }
